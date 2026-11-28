@@ -1,0 +1,13 @@
+# AGENTS.md
+
+- Naqshar-Mailroom is a command-line tool for one newsletter, for clients and leads of Naqshar Architect Studio. It reads the subscribers, checks an issue, and sends it to a practice mail server.
+- Use uv for everything.
+- Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
+- Write behaviors first: the expected answers are given, they are written as tests, shown failing, then the code is written.
+- Commit and push after every step.
+
+## How I learn
+
+I have completed up to 13.12. I update this number as I learn.
+
+Write only with what I have learned. If something new would help, stop and name it in one line; I decide.
