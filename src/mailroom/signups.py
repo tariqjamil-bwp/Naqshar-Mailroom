@@ -6,6 +6,13 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, EmailStr, Field, ValidationError
 
+REQUIRED_COLUMNS = ("first_name", "last_name", "email", "group", "joined_on", "consent")
+
+
+class InputError(Exception):
+    """A file we cannot read at all; the message is one plain sentence."""
+
+
 Group = Literal["tea-curious", "gift-buyers", "daily-drinkers"]
 
 
@@ -29,7 +36,13 @@ class Result:
 def check_shape(path: Path) -> list[Result]:
     results: list[Result] = []
     with path.open(encoding="utf-8", newline="") as file:
-        for row in csv.DictReader(file):
+        reader = csv.DictReader(file)
+        missing = [c for c in REQUIRED_COLUMNS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise InputError(
+                f"The file is missing these columns: {', '.join(missing)}."
+            )
+        for row in reader:
             name = (row.get("first_name", ""), row.get("last_name", ""))
             try:
                 Signup.model_validate(row)

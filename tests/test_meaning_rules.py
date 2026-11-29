@@ -23,7 +23,7 @@ def signups(tmp_path: Path) -> Path:
 def test_only_maria_and_ines_are_accepted_for_run_date_20_november(
     signups: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert main(["import", str(signups), "--run-date", "2026-11-20"]) == 0
+    assert main(["import", str(signups), "--run-date", "2026-11-20"]) == 1
     out = capsys.readouterr().out.splitlines()
     accepted = [line for line in out if line.startswith("accepted")]
     assert accepted == ["accepted Maria Lopez", "accepted Ines Costa"]

@@ -1,11 +1,12 @@
 import argparse
+import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from mailroom.checks import check_issue
 from mailroom.join_window import joined_in_window
 from mailroom.schedule import next_send
-from mailroom.signups import check_signups
+from mailroom.signups import InputError, check_signups
 from mailroom.subscribers import DEFAULT_SUBSCRIBERS_CSV, count_by_group
 
 
@@ -31,16 +32,27 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     send.add_argument("--run-date", type=date.fromisoformat)
 
     args = parser.parse_args(argv)
+    try:
+        return run(args, today)
+    except FileNotFoundError as error:
+        print(f"Cannot find the file: {error.filename}", file=sys.stderr)
+        return 2
+    except InputError as error:
+        print(str(error), file=sys.stderr)
+        return 2
 
+
+def run(args: argparse.Namespace, today: date | None) -> int:
     if args.command == "import":
         run_date = args.run_date or today or datetime.now(UTC).astimezone().date()
-        for result in check_signups(args.path, run_date):
+        results = check_signups(args.path, run_date)
+        for result in results:
             name = f"{result.first_name} {result.last_name}"
             if result.accepted:
                 print(f"accepted {name}")
             else:
                 print(f"rejected {name}: {result.reason}")
-        return 0
+        return 1 if any(not result.accepted for result in results) else 0
 
     if args.command == "check":
         problems = check_issue(args.path.read_text(encoding="utf-8"))
