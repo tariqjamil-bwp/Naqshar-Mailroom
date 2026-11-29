@@ -10,6 +10,7 @@ from mailroom.plan import build_plan, write_plan
 from mailroom.schedule import next_send
 from mailroom.sender import (
     RefusedError,
+    SendError,
     api_key,
     api_url,
     get_email,
@@ -67,7 +68,7 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     except InputError as error:
         print(str(error), file=sys.stderr)
         return 2
-    except RefusedError as error:
+    except (RefusedError, SendError) as error:
         print(str(error), file=sys.stderr)
         return 2
 

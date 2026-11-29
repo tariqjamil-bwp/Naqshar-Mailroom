@@ -57,7 +57,9 @@ def test_get_email_fetches_by_id() -> None:
     assert calls[0].url.path == "/emails/abc123"
 
 
-def failing_client(calls: list[httpx.Request], status: int, message: str) -> httpx.Client:
+def failing_client(
+    calls: list[httpx.Request], status: int, message: str
+) -> httpx.Client:
     def handler(request: httpx.Request) -> httpx.Response:
         calls.append(request)
         return httpx.Response(status, json={"statusCode": status, "message": message})
