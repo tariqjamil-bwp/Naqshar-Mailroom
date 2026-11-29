@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from mailroom.commands import main
+from mailroom.signups import check_shape
 
 HEADER = "first_name,last_name,email,group,joined_on,consent\n"
 

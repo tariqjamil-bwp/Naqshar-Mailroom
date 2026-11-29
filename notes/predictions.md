@@ -51,3 +51,7 @@ I expect print(subscriber) to show Subscriber(first_name='Ayesha', last_name='Kh
 ## Step 11
 
 I expect the model to accept Maria, Sara, Tom and Ines, and reject Omar, Lena, Kofi and Hana. Omar has no email, Lena has no consent, Kofi writes "Gift Buyers" with capitals, and Hana writes her date as 21/10/2026. Sara and Tom look fine by shape, so the model should let them through. Later rules will catch them.
+
+## Step 12
+
+Sara is accepted by the model, because gmail.com is a valid address shape. Our own rule should reject it, because only example.com and resend.dev are for practice. Tom is accepted by the model too, because 2027-01-15 is a real date. The run date cannot live inside the model, because the model does not know the run date; it only checks shape. So I will keep the run date as our rule.
