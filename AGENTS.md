@@ -18,6 +18,8 @@
 - Retry only what can succeed later, and every send has an idempotency key.
 - Mailroom keeps the httpx sender; the resend package is shown alongside it in sdk_send.py for comparison.
 - A pull request shows its evidence.
+- Links must be https. An http:// link is a problem of its own.
+- Undo a bad merge with a revert pull request, then add the test that would have caught it.
 
 ## How I learn
 

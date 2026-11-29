@@ -37,7 +37,9 @@ def test_two_links_one_of_them_http_is_two_problems() -> None:
 
 
 def test_a_single_http_link_is_one_problem() -> None:
-    issue = ISSUE_01.replace("https://kettlebird.example/steep-club", "http://kettlebird.example/steep-club")
+    issue = ISSUE_01.replace(
+        "https://kettlebird.example/steep-club", "http://kettlebird.example/steep-club"
+    )
     problems = check_issue(issue)
     assert len(problems) == 1
     assert "https" in problems[0]

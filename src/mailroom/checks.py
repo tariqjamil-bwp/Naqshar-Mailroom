@@ -50,6 +50,8 @@ def check_issue(issue_text: str) -> list[str]:
     links = LINK_PATTERN.findall(issue_text)
     if len(links) != 1:
         problems.append(f"Expected one link, found {len(links)}")
+    if any(not link.startswith("https://") for link in links):
+        problems.append("Link must be https://, not http://")
     if not all(line in issue_text for line in FOOTER_LINES):
         problems.append("Footer is missing: it needs its two lines")
     return problems
