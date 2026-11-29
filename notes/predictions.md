@@ -39,3 +39,7 @@ A reader sees 20 characters in "👍🏽 Thanks for joining": one emoji, a space
 ## Step 8
 
 I expect the tests that import main from mailroom.subscribers to break when the code moves, and only those, because they name the old module. Their expected answers do not change. The output of every command should be the same before and after.
+
+## Step 9
+
+I think pyright will flag the text "2026-11-20" as the wrong type for the run date, before anything runs. I expect pytest to fail at runtime with a TypeError, because you cannot subtract a timedelta from a string. The fix is to pass a real date, not to change the type hint.
