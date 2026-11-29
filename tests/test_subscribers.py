@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from mailroom.subscribers import main
+from mailroom.commands import main
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SUBSCRIBERS_CSV = PROJECT_ROOT / "data" / "subscribers.csv"

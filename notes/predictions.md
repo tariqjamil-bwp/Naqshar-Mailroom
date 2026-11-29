@@ -35,3 +35,7 @@ My cases: issues/issue-01.md has no problems. A preview of 91 characters is one 
 ## Step 7
 
 A reader sees 20 characters in "👍🏽 Thanks for joining": one emoji, a space, and 18 letters and spaces. I think Python len() will say 21, because the thumbs-up and its skin tone are two separate code points. I will count with len(), so the emoji counts as 2.
+
+## Step 8
+
+I expect the tests that import main from mailroom.subscribers to break when the code moves, and only those, because they name the old module. Their expected answers do not change. The output of every command should be the same before and after.

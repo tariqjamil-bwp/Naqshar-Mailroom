@@ -9,6 +9,7 @@
 - Dates come from the run date argument, never today(). Never read today's date inside the logic; only the command line may.
 
 - Subject and preview length count what Python's len() counts (code points), so an emoji with a skin tone counts as 2.
+- One module per job. Only the commands module prints.
 
 ## How I learn
 
