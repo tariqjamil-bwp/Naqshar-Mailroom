@@ -28,11 +28,21 @@ def test_missing_first_name_in_body_is_one_problem() -> None:
     assert "first_name" in problems[0]
 
 
-def test_two_links_is_one_problem_and_http_counts_as_a_link() -> None:
+def test_two_links_one_of_them_http_is_two_problems() -> None:
     issue = ISSUE_01 + "\n[Read more](http://kettlebird.example/more)\n"
     problems = check_issue(issue)
+    assert len(problems) == 2
+    assert any("one link" in problem for problem in problems)
+    assert any("https" in problem for problem in problems)
+
+
+def test_a_single_http_link_is_one_problem() -> None:
+    issue = ISSUE_01.replace(
+        "https://kettlebird.example/steep-club", "http://kettlebird.example/steep-club"
+    )
+    problems = check_issue(issue)
     assert len(problems) == 1
-    assert "one link" in problems[0]
+    assert "https" in problems[0]
 
 
 def test_no_footer_and_no_greeting_are_two_problems() -> None:
