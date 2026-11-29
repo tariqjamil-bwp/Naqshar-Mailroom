@@ -12,7 +12,9 @@ def run_from_project_root(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(PROJECT_ROOT)
 
 
-def test_check_prints_ok_and_exits_0_for_issue_01(capsys: pytest.CaptureFixture[str]) -> None:
+def test_check_prints_ok_and_exits_0_for_issue_01(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     assert main(["check", "issues/issue-01.md"]) == 0
     assert capsys.readouterr().out.strip() == "OK"
 
@@ -22,9 +24,9 @@ def test_check_prints_each_problem_and_exits_1(
 ) -> None:
     broken = tmp_path / "broken.md"
     broken.write_text(
-        (PROJECT_ROOT / "issues" / "issue-01.md").read_text(encoding="utf-8").replace(
-            "{{first_name}}", "friend"
-        ),
+        (PROJECT_ROOT / "issues" / "issue-01.md")
+        .read_text(encoding="utf-8")
+        .replace("{{first_name}}", "friend"),
         encoding="utf-8",
     )
     assert main(["check", str(broken)]) == 1

@@ -4,6 +4,7 @@ from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from mailroom.checks import check_issue
 from mailroom.join_window import joined_in_window
 from mailroom.schedule import next_send
 
@@ -27,10 +28,22 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     subscribers.add_argument("--since-days", type=int)
     subscribers.add_argument("--run-date", type=date.fromisoformat)
 
+    check = commands.add_parser("check", help="check one issue file")
+    check.add_argument("path", type=Path)
+
     send = commands.add_parser("next-send", help="show the next send date")
     send.add_argument("--run-date", type=date.fromisoformat)
 
     args = parser.parse_args(argv)
+
+    if args.command == "check":
+        problems = check_issue(args.path.read_text(encoding="utf-8"))
+        for problem in problems:
+            print(problem)
+        if problems:
+            return 1
+        print("OK")
+        return 0
 
     # The command line is the only place that reads the clock.
     if args.run_date is None:
