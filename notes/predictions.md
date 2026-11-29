@@ -59,3 +59,7 @@ Sara is accepted by the model, because gmail.com is a valid address shape. Our o
 ## Step 13
 
 Stop everything: no file, and wrong columns. Those mean the file is not the file we expect, so nothing can be read. Report and carry on: a bad date in one row, and a Gmail address. Each row is its own problem, and the rest of the file still gets checked. An issue with two links is also report and carry on, because the check lists every problem it finds. I expect new-signups.csv to give 2 accepted and 6 rejected, with exit code 1, and a missing file to give exit code 2 with one plain sentence.
+
+## Step 14
+
+JSON has no date type, so the run date will go in the file as a text value: "2026-12-07". The company address and the unsubscribe link are fixed values for this newsletter, so I will put them in one place in the code and fill them in from there. I expect 24 entries, and no leftover placeholders.
