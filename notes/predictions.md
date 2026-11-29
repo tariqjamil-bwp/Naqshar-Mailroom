@@ -67,3 +67,7 @@ JSON has no date type, so the run date will go in the file as a text value: "202
 ## Step 15
 
 I expect the practice server to answer 200 OK for a good email, with a body that holds an id and the email text. Tests will not need the server: they use a fake transport that records each request.
+
+## Step 16
+
+I expect 422 for a request with no subject, with the server message "Missing required field: subject". I expect 404 for an unknown id. And with the server switched off, I expect a connection refused error, which Mailroom should turn into a plain sentence that says how to start the server. A 4xx is never retried.

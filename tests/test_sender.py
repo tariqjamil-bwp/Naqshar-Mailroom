@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from mailroom.sender import RefusedError, get_email, make_client, send_one
+from mailroom.sender import RefusedError, SendError, get_email, make_client, send_one
 
 
 def recording_client(calls: list[httpx.Request], status: int = 200) -> httpx.Client:
@@ -55,3 +55,44 @@ def test_get_email_fetches_by_id() -> None:
     get_email(client, "abc123")
     assert calls[0].method == "GET"
     assert calls[0].url.path == "/emails/abc123"
+
+
+def failing_client(calls: list[httpx.Request], status: int, message: str) -> httpx.Client:
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(status, json={"statusCode": status, "message": message})
+
+    return httpx.Client(
+        base_url="http://localhost:4000",
+        headers={"Authorization": "Bearer re_practice"},
+        transport=httpx.MockTransport(handler),
+    )
+
+
+def test_422_shows_the_server_message_and_is_not_retried() -> None:
+    calls: list[httpx.Request] = []
+    client = failing_client(calls, 422, "Missing required field: subject")
+    with pytest.raises(SendError, match="Missing required field: subject"):
+        send_one(client, "delivered@resend.dev", "", "Text")
+    assert len(calls) == 1
+
+
+def test_unknown_id_says_the_id_is_unknown_and_is_not_retried() -> None:
+    calls: list[httpx.Request] = []
+    client = failing_client(calls, 404, "Email not found")
+    with pytest.raises(SendError, match="No email has that id"):
+        get_email(client, "does-not-exist")
+    assert len(calls) == 1
+
+
+def test_no_connection_says_the_practice_server_is_not_running() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused", request=request)
+
+    client = httpx.Client(
+        base_url="http://localhost:4000",
+        headers={"Authorization": "Bearer re_practice"},
+        transport=httpx.MockTransport(handler),
+    )
+    with pytest.raises(SendError, match="npx emulate@0.12.3 start --service resend"):
+        send_one(client, "delivered@resend.dev", "Hi", "Text")
