@@ -22,6 +22,7 @@ from mailroom.sender import (
     get_email,
     idempotency_key,
     make_client,
+    require_practice_recipient,
     send_one,
 )
 from mailroom.sending import send_plan
@@ -47,6 +48,8 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     imports = commands.add_parser("import", help="check a sign-up file")
     imports.add_argument("path", type=Path)
     imports.add_argument("--run-date", type=date.fromisoformat)
+
+    commands.add_parser("guard", help="check a Claude Code hook tool call on stdin")
 
     report_cmd = commands.add_parser("report", help="report what was sent")
     report_cmd.add_argument("--subscribers", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
@@ -85,6 +88,30 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     except (RefusedError, SendError) as error:
         print(str(error), file=sys.stderr)
         return 2
+
+
+GUARDED_TOOLS = ("send-email", "send-batch-emails")
+
+
+def guard(payload_text: str) -> int:
+    payload = json.loads(payload_text)
+    if payload.get("tool_name") not in GUARDED_TOOLS:
+        return 0
+    tool_input = payload.get("tool_input", {})
+    messages = [tool_input] + list(tool_input.get("emails", []))
+    addresses = [
+        address
+        for message in messages
+        for field in ("to", "cc", "bcc")
+        for address in message.get(field, [])
+    ]
+    for address in addresses:
+        try:
+            require_practice_recipient(address)
+        except RefusedError as error:
+            print(str(error), file=sys.stderr)
+            return 2
+    return 0
 
 
 def send_entries(
@@ -128,6 +155,9 @@ def run(args: argparse.Namespace, today: date | None) -> int:
             else:
                 print(f"rejected {name}: {result.reason}")
         return 1 if any(not result.accepted for result in results) else 0
+
+    if args.command == "guard":
+        return guard(sys.stdin.read())
 
     if args.command == "report":
         for line in build_report(args.subscribers, args.outbox):
