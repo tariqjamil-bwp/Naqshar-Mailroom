@@ -71,3 +71,7 @@ I expect the practice server to answer 200 OK for a good email, with a body that
 ## Step 16
 
 I expect 422 for a request with no subject, with the server message "Missing required field: subject". I expect 404 for an unknown id. And with the server switched off, I expect a connection refused error, which Mailroom should turn into a plain sentence that says how to start the server. A 4xx is never retried.
+
+## Step 17
+
+Sending one by one with a 0.3 second wait before each request should take about 7.2 seconds for 24 emails, since 24 times 0.3 is 7.2. With five at a time, the waits overlap in five groups, so about 1.5 seconds: 24 divided by 5 is about 5 rounds, each with a 0.3 second wait. The answers should come back in the plan order, and never more than five should be in flight at once.
