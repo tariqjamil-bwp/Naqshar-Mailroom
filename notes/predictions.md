@@ -27,3 +27,7 @@ My six subject cases:
 - An issue with no Subject line is one problem: the subject is missing.
 
 I expect the subject checks to fail first, and to pass after the code. I will not change these answers.
+
+## Step 6
+
+My cases: issues/issue-01.md has no problems. A preview of 91 characters is one problem. No {{first_name}} in the body is one problem. Two links is one problem, and a link starting http:// still counts as a link. No footer and no greeting is two problems. I expect each broken copy to get exactly its own problem, and the one with no footer and no greeting to get two.
