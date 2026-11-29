@@ -83,3 +83,7 @@ I expect the SDK never to retry on its own. Its source sets a timeout of 30 seco
 ## Step 19
 
 The report command touches: a new report module (the counting), the commands module (the report command and writing sent.json), the sending module (recording each id, recipient and status), and new tests. It does not touch the subject, preview or sign-up rules, and it does not touch the data files.
+
+## Step 20
+
+The tests would catch a preview that repeats the subject, because the rule is a plain comparison. The type checker would catch nothing new, since both are just text. Only a person can say whether a preview adds something new to the subject, so that judgement stays with the reviewer.

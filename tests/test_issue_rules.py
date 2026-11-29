@@ -40,3 +40,13 @@ def test_no_footer_and_no_greeting_are_two_problems() -> None:
     issue = ISSUE_01[:body_end].replace("{{first_name}}", "friend")
     problems = check_issue(issue)
     assert len(problems) == 2
+
+
+def test_preview_that_repeats_the_subject_is_one_problem() -> None:
+    issue = ISSUE_01.replace(
+        "Preview: Your monthly tea box, chosen by our blenders. Founding members get the first box free.",
+        "Preview: The Steep Club opens Monday",
+    )
+    problems = check_issue(issue)
+    assert len(problems) == 1
+    assert "repeats the subject" in problems[0]
