@@ -63,3 +63,7 @@ Stop everything: no file, and wrong columns. Those mean the file is not the file
 ## Step 14
 
 JSON has no date type, so the run date will go in the file as a text value: "2026-12-07". The company address and the unsubscribe link are fixed values for this newsletter, so I will put them in one place in the code and fill them in from there. I expect 24 entries, and no leftover placeholders.
+
+## Step 15
+
+I expect the practice server to answer 200 OK for a good email, with a body that holds an id and the email text. Tests will not need the server: they use a fake transport that records each request.
