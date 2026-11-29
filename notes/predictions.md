@@ -87,3 +87,7 @@ The report command touches: a new report module (the counting), the commands mod
 ## Step 20
 
 The tests would catch a preview that repeats the subject, because the rule is a plain comparison. The type checker would catch nothing new, since both are just text. Only a person can say whether a preview adds something new to the subject, so that judgement stays with the reviewer.
+
+## Step 21
+
+GitHub will run the checks on every pull request. If I open a pull request that only makes the subject 56 characters, the subject check should fail, and once main protects the check, GitHub should refuse the merge. I expect that because the check runs the same rules I run here.
