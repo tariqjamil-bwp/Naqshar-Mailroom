@@ -9,9 +9,10 @@ def check_subject(issue_text: str) -> list[str]:
             if not subject:
                 return ["Subject is empty"]
             if len(subject) > MAX_SUBJECT_LENGTH:
-                return [
+                message = (
                     f"Subject is too long: {len(subject)} characters, "
                     f"the limit is {MAX_SUBJECT_LENGTH}"
-                ]
+                )
+                return [message]
             return []
     return ["Subject line is missing"]
