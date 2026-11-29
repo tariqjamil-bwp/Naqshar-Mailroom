@@ -1,5 +1,8 @@
+import csv
 import json
 from pathlib import Path
+
+import pytest
 
 from mailroom.commands import main
 
@@ -8,10 +11,8 @@ SUBSCRIBERS = PROJECT_ROOT / "data" / "subscribers.csv"
 
 
 def test_after_a_send_to_all_24_the_report_says_8_per_group_and_no_failures(
-    tmp_path: Path, capsys: object
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    import csv
-
     with SUBSCRIBERS.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     sent = [
@@ -20,8 +21,11 @@ def test_after_a_send_to_all_24_the_report_says_8_per_group_and_no_failures(
     ]
     (tmp_path / "sent.json").write_text(json.dumps(sent), encoding="utf-8")
 
-    assert main(["report", "--subscribers", str(SUBSCRIBERS), "--outbox", str(tmp_path)]) == 0
-    out = capsys.readouterr().out  # type: ignore[attr-defined]
+    assert (
+        main(["report", "--subscribers", str(SUBSCRIBERS), "--outbox", str(tmp_path)])
+        == 0
+    )
+    out = capsys.readouterr().out
     assert "tea-curious: 8" in out
     assert "gift-buyers: 8" in out
     assert "daily-drinkers: 8" in out
