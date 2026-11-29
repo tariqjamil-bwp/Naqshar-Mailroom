@@ -21,7 +21,9 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     subscribers = commands.add_parser("subscribers", help="count subscribers")
-    subscribers.add_argument("path", nargs="?", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
+    subscribers.add_argument(
+        "path", nargs="?", type=Path, default=DEFAULT_SUBSCRIBERS_CSV
+    )
     subscribers.add_argument("--since-days", type=int)
     subscribers.add_argument("--run-date", type=date.fromisoformat)
 

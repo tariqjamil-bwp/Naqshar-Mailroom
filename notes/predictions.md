@@ -7,3 +7,7 @@ I expect 24 subscribers in total, with 8 in each of the three groups: tea-curiou
 ## Step 2
 
 With the run date 20 November 2026, the last 30 days reach back to 21 October, and that day counts. So I expect 7 new subscribers. The next send after 20 November is Monday 7 December 2026, and the one after that is Monday 4 January 2027.
+
+## Step 3
+
+I think Mailroom will crash, because 2026-02-30 is not a real day. I expect the last line to say ValueError: day is out of range for month, and the lowest line in my own code to be in joined_in_window in join_window.py, where the date is read.
