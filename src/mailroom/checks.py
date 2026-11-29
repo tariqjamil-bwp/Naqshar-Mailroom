@@ -1,4 +1,4 @@
-import re
+from mailroom.issue import LINK_PATTERN
 
 MAX_SUBJECT_LENGTH = 50
 
@@ -21,7 +21,6 @@ def check_subject(issue_text: str) -> list[str]:
 
 
 MAX_PREVIEW_LENGTH = 90
-LINK_PATTERN = re.compile(r"\]\((https?://[^)\s]*)\)")
 FOOTER_LINES = ("You're getting this because", "Unsubscribe: {{unsubscribe_url}}")
 
 

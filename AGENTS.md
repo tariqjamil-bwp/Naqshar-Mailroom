@@ -11,6 +11,7 @@
 - Subject and preview length count what Python's len() counts (code points), so an emoji with a skin tone counts as 2.
 - One module per job. Only the commands module prints.
 - Every function has type hints, and pyright must be clean.
+- Pass Subscriber and Issue objects around, never raw rows or raw text.
 
 ## How I learn
 
