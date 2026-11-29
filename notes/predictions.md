@@ -3,3 +3,7 @@ I think AGENTS.md is what keeps Claude on the rules between sessions, so I'll wr
 ## Step 1
 
 I expect 24 subscribers in total, with 8 in each of the three groups: tea-curious, gift-buyers and daily-drinkers. I'll write the tests with these numbers before the code.
+
+## Step 2
+
+With the run date 20 November 2026, the last 30 days reach back to 21 October, and that day counts. So I expect 7 new subscribers. The next send after 20 November is Monday 7 December 2026, and the one after that is Monday 4 January 2027.
