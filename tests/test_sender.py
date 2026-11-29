@@ -12,7 +12,9 @@ def recording_client(calls: list[httpx.Request], status: int = 200) -> httpx.Cli
         return httpx.Response(status, json={"id": "abc123"})
 
     return httpx.Client(
-        base_url="http://localhost:4000", transport=httpx.MockTransport(handler)
+        base_url="http://localhost:4000",
+        headers={"Authorization": "Bearer re_practice"},
+        transport=httpx.MockTransport(handler),
     )
 
 
