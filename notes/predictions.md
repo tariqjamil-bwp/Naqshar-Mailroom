@@ -11,3 +11,7 @@ With the run date 20 November 2026, the last 30 days reach back to 21 October, a
 ## Step 3
 
 I think Mailroom will crash, because 2026-02-30 is not a real day. I expect the last line to say ValueError: day is out of range for month, and the lowest line in my own code to be in joined_in_window in join_window.py, where the date is read.
+
+## Step 4
+
+I expect 3 subscriber tests after the move, one per behavior: 24 in total, 8 in each group, and a six-row copy that prints 6. I expect no checks.py to be left to delete, because the counts are already tests.
