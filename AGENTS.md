@@ -13,6 +13,7 @@
 - Every function has type hints, and pyright must be clean.
 - Pass Subscriber and Issue objects around, never raw rows or raw text.
 - Data from outside goes through the model before any code uses it.
+- The model checks the shape. Our own rules check the meaning.
 
 ## How I learn
 

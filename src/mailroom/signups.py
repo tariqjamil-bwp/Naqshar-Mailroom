@@ -26,7 +26,7 @@ class Result:
     reason: str = ""
 
 
-def check_signups(path: Path) -> list[Result]:
+def check_shape(path: Path) -> list[Result]:
     results: list[Result] = []
     with path.open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
@@ -39,4 +39,29 @@ def check_signups(path: Path) -> list[Result]:
                 results.append(Result(*name, False, f"{field}: {first_error['msg']}"))
             else:
                 results.append(Result(*name, True))
+    return results
+
+
+PRACTICE_DOMAINS = ("example.com", "resend.dev")
+
+
+def check_signups(path: Path, run_date: date) -> list[Result]:
+    """Shape rules from the model, then our own rules for what the data means."""
+    results: list[Result] = []
+    with path.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.DictReader(file))
+    for row, shape in zip(rows, check_shape(path), strict=True):
+        if not shape.accepted:
+            results.append(shape)
+            continue
+        email = row["email"]
+        joined_on = date.fromisoformat(row["joined_on"])
+        if email.rsplit("@", 1)[-1] not in PRACTICE_DOMAINS:
+            reason = "email: only example.com or resend.dev may get practice mail"
+            results.append(Result(shape.first_name, shape.last_name, False, reason))
+        elif joined_on > run_date:
+            reason = "joined_on: joined after the run date"
+            results.append(Result(shape.first_name, shape.last_name, False, reason))
+        else:
+            results.append(shape)
     return results

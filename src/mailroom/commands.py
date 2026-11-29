@@ -22,6 +22,7 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
 
     imports = commands.add_parser("import", help="check a sign-up file")
     imports.add_argument("path", type=Path)
+    imports.add_argument("--run-date", type=date.fromisoformat)
 
     check = commands.add_parser("check", help="check one issue file")
     check.add_argument("path", type=Path)
@@ -32,7 +33,8 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "import":
-        for result in check_signups(args.path):
+        run_date = args.run_date or today or datetime.now(UTC).astimezone().date()
+        for result in check_signups(args.path, run_date):
             name = f"{result.first_name} {result.last_name}"
             if result.accepted:
                 print(f"accepted {name}")

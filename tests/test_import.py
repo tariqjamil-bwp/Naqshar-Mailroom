@@ -25,13 +25,9 @@ def signups(tmp_path: Path) -> Path:
     return path
 
 
-def test_import_accepts_the_shape_ok_rows(
-    signups: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    main(["import", str(signups)])
-    out = capsys.readouterr().out.splitlines()
-    accepted = [line for line in out if line.startswith("accepted")]
-    assert [line.split()[1] for line in accepted] == ["Maria", "Sara", "Tom", "Ines"]
+def test_import_accepts_the_shape_ok_rows(signups: Path) -> None:
+    accepted = [r.first_name for r in check_shape(signups) if r.accepted]
+    assert accepted == ["Maria", "Sara", "Tom", "Ines"]
 
 
 def test_import_rejects_bad_shape_with_a_reason(
