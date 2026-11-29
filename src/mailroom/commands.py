@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import json
 import sys
 import time
 from datetime import UTC, date, datetime
@@ -11,6 +12,7 @@ from mailroom.checks import check_issue
 from mailroom.issue import Issue
 from mailroom.join_window import joined_in_window
 from mailroom.plan import build_plan, write_plan
+from mailroom.report import build_report
 from mailroom.schedule import next_send
 from mailroom.sender import (
     RefusedError,
@@ -45,6 +47,10 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     imports = commands.add_parser("import", help="check a sign-up file")
     imports.add_argument("path", type=Path)
     imports.add_argument("--run-date", type=date.fromisoformat)
+
+    report_cmd = commands.add_parser("report", help="report what was sent")
+    report_cmd.add_argument("--subscribers", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
+    report_cmd.add_argument("--outbox", type=Path, default=Path("outbox"))
 
     send_cmd = commands.add_parser("send", help="send an issue, or dry-run it")
     send_cmd.add_argument("issue", type=Path)
@@ -97,6 +103,13 @@ def send_entries(
             return await send_plan(client, entries, latency, at_once, issue_id)
 
     responses = asyncio.run(go())
+    record = [
+        {"id": r.json().get("id"), "to": e["to"], "status": r.status_code}
+        for e, r in zip(entries, responses, strict=True)
+    ]
+    outbox = Path("outbox")
+    outbox.mkdir(exist_ok=True)
+    (outbox / "sent.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
     sent = sum(r.status_code < 300 for r in responses)
     print(
         f"Sent {sent} of {len(responses)} in {time.perf_counter() - started:.1f} seconds"
@@ -115,6 +128,11 @@ def run(args: argparse.Namespace, today: date | None) -> int:
             else:
                 print(f"rejected {name}: {result.reason}")
         return 1 if any(not result.accepted for result in results) else 0
+
+    if args.command == "report":
+        for line in build_report(args.subscribers, args.outbox):
+            print(line)
+        return 0
 
     if args.command == "send-one":
         issue = Issue.from_file(args.issue)
