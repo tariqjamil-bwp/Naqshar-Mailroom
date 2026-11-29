@@ -95,3 +95,7 @@ GitHub will run the checks on every pull request. If I open a pull request that 
 ## Step 24 (regression)
 
 The checks let an http:// link through, because they only count links. I expect a test with a single http:// link to fail first, and then the rule to make it one problem. I also expect the old two-link test to change: an issue with two links, one of them http://, should now have two problems, as the workbook says.
+
+## Step 25
+
+The guard reads a hook tool call as JSON from standard input. For send-email and send-batch-emails it checks every to, cc and bcc address. Any address that is not at example.com or resend.dev gets exit code 2 and a reason on standard error. Anything else, including a tool it does not know, gets exit code 0. Exit 2 is the code Claude Code reads as "block this, and show the message", so the guard must use it for a refusal.
