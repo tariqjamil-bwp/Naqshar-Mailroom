@@ -1,7 +1,11 @@
 import argparse
+import asyncio
 import sys
+import time
 from datetime import UTC, date, datetime
 from pathlib import Path
+
+import httpx
 
 from mailroom.checks import check_issue
 from mailroom.issue import Issue
@@ -17,6 +21,7 @@ from mailroom.sender import (
     make_client,
     send_one,
 )
+from mailroom.sending import send_plan
 from mailroom.signups import InputError, check_signups
 from mailroom.subscribers import (
     DEFAULT_SUBSCRIBERS_CSV,
@@ -46,6 +51,8 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     send_cmd.add_argument("--run-date", type=date.fromisoformat)
     send_cmd.add_argument("--subscribers", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
     send_cmd.add_argument("--outbox", type=Path, default=Path("outbox"))
+    send_cmd.add_argument("--latency", type=float, default=0.0)
+    send_cmd.add_argument("--at-once", type=int, default=1)
 
     one = commands.add_parser(
         "send-one", help="send one test email to the practice server"
@@ -71,6 +78,27 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     except (RefusedError, SendError) as error:
         print(str(error), file=sys.stderr)
         return 2
+
+
+def send_entries(plan: dict[str, object], latency: float, at_once: int) -> int:
+    entries = plan["entries"]
+    assert isinstance(entries, list)
+    started = time.perf_counter()
+
+    async def go() -> list[httpx.Response]:
+        async with httpx.AsyncClient(
+            base_url=api_url(),
+            headers={"Authorization": f"Bearer {api_key()}"},
+            timeout=10,
+        ) as client:
+            return await send_plan(client, entries, latency, at_once)
+
+    responses = asyncio.run(go())
+    sent = sum(r.status_code < 300 for r in responses)
+    print(
+        f"Sent {sent} of {len(responses)} in {time.perf_counter() - started:.1f} seconds"
+    )
+    return 0 if sent == len(responses) else 1
 
 
 def run(args: argparse.Namespace, today: date | None) -> int:
@@ -108,6 +136,8 @@ def run(args: argparse.Namespace, today: date | None) -> int:
             Issue.from_file(args.issue), read_subscribers(args.subscribers), run_date
         )
         path = write_plan(plan, args.outbox)
+        if not args.dry_run:
+            return send_entries(plan, args.latency, args.at_once)
         entries = plan["entries"]
         assert isinstance(entries, list)
         print(f"Wrote {len(entries)} entries to {path}")
