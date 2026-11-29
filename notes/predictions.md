@@ -31,3 +31,7 @@ I expect the subject checks to fail first, and to pass after the code. I will no
 ## Step 6
 
 My cases: issues/issue-01.md has no problems. A preview of 91 characters is one problem. No {{first_name}} in the body is one problem. Two links is one problem, and a link starting http:// still counts as a link. No footer and no greeting is two problems. I expect each broken copy to get exactly its own problem, and the one with no footer and no greeting to get two.
+
+## Step 7
+
+A reader sees 20 characters in "👍🏽 Thanks for joining": one emoji, a space, and 18 letters and spaces. I think Python len() will say 21, because the thumbs-up and its skin tone are two separate code points. I will count with len(), so the emoji counts as 2.

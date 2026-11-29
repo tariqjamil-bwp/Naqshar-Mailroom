@@ -8,6 +8,8 @@
 - When something breaks, show the full error before changing anything.
 - Dates come from the run date argument, never today(). Never read today's date inside the logic; only the command line may.
 
+- Subject and preview length count what Python's len() counts (code points), so an emoji with a skin tone counts as 2.
+
 ## How I learn
 
 I have completed up to 13.12. I update this number as I learn.
