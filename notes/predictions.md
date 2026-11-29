@@ -55,3 +55,7 @@ I expect the model to accept Maria, Sara, Tom and Ines, and reject Omar, Lena, K
 ## Step 12
 
 Sara is accepted by the model, because gmail.com is a valid address shape. Our own rule should reject it, because only example.com and resend.dev are for practice. Tom is accepted by the model too, because 2027-01-15 is a real date. The run date cannot live inside the model, because the model does not know the run date; it only checks shape. So I will keep the run date as our rule.
+
+## Step 13
+
+Stop everything: no file, and wrong columns. Those mean the file is not the file we expect, so nothing can be read. Report and carry on: a bad date in one row, and a Gmail address. Each row is its own problem, and the rest of the file still gets checked. An issue with two links is also report and carry on, because the check lists every problem it finds. I expect new-signups.csv to give 2 accepted and 6 rejected, with exit code 1, and a missing file to give exit code 2 with one plain sentence.
