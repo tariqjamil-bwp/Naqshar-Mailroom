@@ -22,7 +22,7 @@ def test_refuses_a_gmail_recipient_before_any_request() -> None:
     calls: list[httpx.Request] = []
     client = recording_client(calls)
     with pytest.raises(RefusedError, match="example.com or resend.dev"):
-        send_one(client, "sara.example@gmail.com", "Hi", "Text")
+        send_one(client, "sara.example@gmail.com", "Hi", "Text", "k")
     assert calls == []
 
 
@@ -34,7 +34,7 @@ def test_refuses_any_url_that_is_not_localhost() -> None:
 def test_send_one_posts_json_with_the_bearer_key() -> None:
     calls: list[httpx.Request] = []
     client = recording_client(calls)
-    response = send_one(client, "delivered@resend.dev", "Hi", "Hello")
+    response = send_one(client, "delivered@resend.dev", "Hi", "Hello", "k")
     assert response.status_code == 200
     assert response.json()["id"] == "abc123"
     request = calls[0]
@@ -75,7 +75,7 @@ def test_422_shows_the_server_message_and_is_not_retried() -> None:
     calls: list[httpx.Request] = []
     client = failing_client(calls, 422, "Missing required field: subject")
     with pytest.raises(SendError, match="Missing required field: subject"):
-        send_one(client, "delivered@resend.dev", "", "Text")
+        send_one(client, "delivered@resend.dev", "", "Text", "k")
     assert len(calls) == 1
 
 
@@ -97,4 +97,4 @@ def test_no_connection_says_the_practice_server_is_not_running() -> None:
         transport=httpx.MockTransport(handler),
     )
     with pytest.raises(SendError, match="npx emulate@0.12.3 start --service resend"):
-        send_one(client, "delivered@resend.dev", "Hi", "Text")
+        send_one(client, "delivered@resend.dev", "Hi", "Text", "k")

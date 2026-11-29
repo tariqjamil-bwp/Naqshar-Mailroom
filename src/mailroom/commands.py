@@ -18,6 +18,7 @@ from mailroom.sender import (
     api_key,
     api_url,
     get_email,
+    idempotency_key,
     make_client,
     send_one,
 )
@@ -80,7 +81,9 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
         return 2
 
 
-def send_entries(plan: dict[str, object], latency: float, at_once: int) -> int:
+def send_entries(
+    plan: dict[str, object], latency: float, at_once: int, issue_id: str
+) -> int:
     entries = plan["entries"]
     assert isinstance(entries, list)
     started = time.perf_counter()
@@ -91,7 +94,7 @@ def send_entries(plan: dict[str, object], latency: float, at_once: int) -> int:
             headers={"Authorization": f"Bearer {api_key()}"},
             timeout=10,
         ) as client:
-            return await send_plan(client, entries, latency, at_once)
+            return await send_plan(client, entries, latency, at_once, issue_id)
 
     responses = asyncio.run(go())
     sent = sum(r.status_code < 300 for r in responses)
@@ -117,7 +120,11 @@ def run(args: argparse.Namespace, today: date | None) -> int:
         issue = Issue.from_file(args.issue)
         with make_client(api_url(), api_key()) as client:
             response = send_one(
-                client, args.to, issue.subject, issue.personalize("Tester")
+                client,
+                args.to,
+                issue.subject,
+                issue.personalize("Tester"),
+                idempotency_key(args.issue.stem, args.to),
             )
             print(response.status_code)
             print(response.json().get("id"))
@@ -137,7 +144,7 @@ def run(args: argparse.Namespace, today: date | None) -> int:
         )
         path = write_plan(plan, args.outbox)
         if not args.dry_run:
-            return send_entries(plan, args.latency, args.at_once)
+            return send_entries(plan, args.latency, args.at_once, args.issue.stem)
         entries = plan["entries"]
         assert isinstance(entries, list)
         print(f"Wrote {len(entries)} entries to {path}")

@@ -15,6 +15,8 @@
 - Data from outside goes through the model before any code uses it.
 - The model checks the shape. Our own rules check the meaning.
 - Report every problem with its row. No traceback for a user's mistake.
+- Retry only what can succeed later, and every send has an idempotency key.
+- Mailroom keeps the httpx sender; the resend package is shown alongside it in sdk_send.py for comparison.
 
 ## How I learn
 
