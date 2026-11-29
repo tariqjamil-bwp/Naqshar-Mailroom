@@ -4,10 +4,16 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from mailroom.checks import check_issue
+from mailroom.issue import Issue
 from mailroom.join_window import joined_in_window
+from mailroom.plan import build_plan, write_plan
 from mailroom.schedule import next_send
 from mailroom.signups import InputError, check_signups
-from mailroom.subscribers import DEFAULT_SUBSCRIBERS_CSV, count_by_group
+from mailroom.subscribers import (
+    DEFAULT_SUBSCRIBERS_CSV,
+    count_by_group,
+    read_subscribers,
+)
 
 
 def main(argv: list[str] | None = None, today: date | None = None) -> int:
@@ -24,6 +30,13 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     imports = commands.add_parser("import", help="check a sign-up file")
     imports.add_argument("path", type=Path)
     imports.add_argument("--run-date", type=date.fromisoformat)
+
+    send_cmd = commands.add_parser("send", help="send an issue, or dry-run it")
+    send_cmd.add_argument("issue", type=Path)
+    send_cmd.add_argument("--dry-run", action="store_true")
+    send_cmd.add_argument("--run-date", type=date.fromisoformat)
+    send_cmd.add_argument("--subscribers", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
+    send_cmd.add_argument("--outbox", type=Path, default=Path("outbox"))
 
     check = commands.add_parser("check", help="check one issue file")
     check.add_argument("path", type=Path)
@@ -53,6 +66,22 @@ def run(args: argparse.Namespace, today: date | None) -> int:
             else:
                 print(f"rejected {name}: {result.reason}")
         return 1 if any(not result.accepted for result in results) else 0
+
+    if args.command == "send":
+        problems = check_issue(args.issue.read_text(encoding="utf-8"))
+        if problems:
+            for problem in problems:
+                print(problem)
+            return 1
+        run_date = args.run_date or today or datetime.now(UTC).astimezone().date()
+        plan = build_plan(
+            Issue.from_file(args.issue), read_subscribers(args.subscribers), run_date
+        )
+        path = write_plan(plan, args.outbox)
+        entries = plan["entries"]
+        assert isinstance(entries, list)
+        print(f"Wrote {len(entries)} entries to {path}")
+        return 0
 
     if args.command == "check":
         problems = check_issue(args.path.read_text(encoding="utf-8"))

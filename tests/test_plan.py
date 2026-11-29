@@ -11,8 +11,15 @@ SUBSCRIBERS = PROJECT_ROOT / "data" / "subscribers.csv"
 def test_dry_run_writes_one_entry_per_subscriber(tmp_path: Path) -> None:
     code = main(
         [
-            "send", str(ISSUE), "--dry-run", "--run-date", "2026-12-07",
-            "--subscribers", str(SUBSCRIBERS), "--outbox", str(tmp_path),
+            "send",
+            str(ISSUE),
+            "--dry-run",
+            "--run-date",
+            "2026-12-07",
+            "--subscribers",
+            str(SUBSCRIBERS),
+            "--outbox",
+            str(tmp_path),
         ]
     )
     assert code == 0
@@ -32,8 +39,15 @@ def test_issue_that_fails_the_check_writes_no_plan(tmp_path: Path) -> None:
     broken.write_text("Preview: Hi.\n\nHi {{first_name}},\n", encoding="utf-8")
     code = main(
         [
-            "send", str(broken), "--dry-run", "--run-date", "2026-12-07",
-            "--subscribers", str(SUBSCRIBERS), "--outbox", str(tmp_path / "out"),
+            "send",
+            str(broken),
+            "--dry-run",
+            "--run-date",
+            "2026-12-07",
+            "--subscribers",
+            str(SUBSCRIBERS),
+            "--outbox",
+            str(tmp_path / "out"),
         ]
     )
     assert code == 1
