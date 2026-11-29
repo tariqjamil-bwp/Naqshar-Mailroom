@@ -79,3 +79,7 @@ Sending one by one with a 0.3 second wait before each request should take about 
 ## Step 18
 
 I expect the SDK never to retry on its own. Its source sets a timeout of 30 seconds and makes one request per call. I will retry only when there is no connection, a timeout, a 429 or a 5xx, at most three tries, never a 4xx. Each send gets an idempotency key made from the issue and the recipient, so a retry cannot send twice.
+
+## Step 19
+
+The report command touches: a new report module (the counting), the commands module (the report command and writing sent.json), the sending module (recording each id, recipient and status), and new tests. It does not touch the subject, preview or sign-up rules, and it does not touch the data files.
