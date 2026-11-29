@@ -1,0 +1,6 @@
+# Risky code needs an owner's approval.
+# For now the owner is tariqjamil-bwp. Add the classmate's login here when they are added to the repo.
+* @tariqjamil-bwp
+src/mailroom/sending.py @tariqjamil-bwp
+src/mailroom/sender.py @tariqjamil-bwp
+src/mailroom/signups.py @tariqjamil-bwp
