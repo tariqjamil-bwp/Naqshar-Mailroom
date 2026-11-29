@@ -15,3 +15,15 @@ I think Mailroom will crash, because 2026-02-30 is not a real day. I expect the 
 ## Step 4
 
 I expect 3 subscriber tests after the move, one per behavior: 24 in total, 8 in each group, and a six-row copy that prints 6. I expect no checks.py to be left to delete, because the counts are already tests.
+
+## Step 5
+
+My six subject cases:
+- "The Steep Club opens Monday" is fine.
+- A subject of exactly 50 characters is fine.
+- A subject of 51 characters is too long, one problem.
+- An empty subject is one problem: it is empty.
+- A subject of only spaces is one problem: it is empty.
+- An issue with no Subject line is one problem: the subject is missing.
+
+I expect the subject checks to fail first, and to pass after the code. I will not change these answers.
