@@ -41,6 +41,10 @@ def check_preview(issue_text: str) -> list[str]:
 def check_issue(issue_text: str) -> list[str]:
     """Return every problem with an issue; an empty list means it is fine."""
     problems = check_subject(issue_text) + check_preview(issue_text)
+    subject = _header(issue_text, "Subject:")
+    preview = _header(issue_text, "Preview:")
+    if subject and preview and subject.lower() == preview.lower():
+        problems.append("Preview repeats the subject: say something new in the preview")
     if "{{first_name}}" not in issue_text:
         problems.append("Greeting is missing: no {{first_name}} in the body")
     links = LINK_PATTERN.findall(issue_text)
@@ -49,3 +53,10 @@ def check_issue(issue_text: str) -> list[str]:
     if not all(line in issue_text for line in FOOTER_LINES):
         problems.append("Footer is missing: it needs its two lines")
     return problems
+
+
+def _header(issue_text: str, name: str) -> str:
+    for line in issue_text.splitlines():
+        if line.startswith(name):
+            return line.removeprefix(name).strip()
+    return ""
