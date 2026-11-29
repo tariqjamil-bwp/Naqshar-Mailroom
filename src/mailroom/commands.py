@@ -8,6 +8,14 @@ from mailroom.issue import Issue
 from mailroom.join_window import joined_in_window
 from mailroom.plan import build_plan, write_plan
 from mailroom.schedule import next_send
+from mailroom.sender import (
+    RefusedError,
+    api_key,
+    api_url,
+    get_email,
+    make_client,
+    send_one,
+)
 from mailroom.signups import InputError, check_signups
 from mailroom.subscribers import (
     DEFAULT_SUBSCRIBERS_CSV,
@@ -38,6 +46,12 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     send_cmd.add_argument("--subscribers", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
     send_cmd.add_argument("--outbox", type=Path, default=Path("outbox"))
 
+    one = commands.add_parser(
+        "send-one", help="send one test email to the practice server"
+    )
+    one.add_argument("issue", type=Path)
+    one.add_argument("--to", required=True)
+
     check = commands.add_parser("check", help="check one issue file")
     check.add_argument("path", type=Path)
 
@@ -53,6 +67,9 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     except InputError as error:
         print(str(error), file=sys.stderr)
         return 2
+    except RefusedError as error:
+        print(str(error), file=sys.stderr)
+        return 2
 
 
 def run(args: argparse.Namespace, today: date | None) -> int:
@@ -66,6 +83,18 @@ def run(args: argparse.Namespace, today: date | None) -> int:
             else:
                 print(f"rejected {name}: {result.reason}")
         return 1 if any(not result.accepted for result in results) else 0
+
+    if args.command == "send-one":
+        issue = Issue.from_file(args.issue)
+        with make_client(api_url(), api_key()) as client:
+            response = send_one(
+                client, args.to, issue.subject, issue.personalize("Tester")
+            )
+            print(response.status_code)
+            print(response.json().get("id"))
+            fetched = get_email(client, response.json()["id"])
+            print(f"status {fetched.status_code}: {fetched.json().get('last_event')}")
+        return 0
 
     if args.command == "send":
         problems = check_issue(args.issue.read_text(encoding="utf-8"))

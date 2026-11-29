@@ -11,7 +11,9 @@ def recording_client(calls: list[httpx.Request], status: int = 200) -> httpx.Cli
         calls.append(request)
         return httpx.Response(status, json={"id": "abc123"})
 
-    return httpx.Client(base_url="http://localhost:4000", transport=httpx.MockTransport(handler))
+    return httpx.Client(
+        base_url="http://localhost:4000", transport=httpx.MockTransport(handler)
+    )
 
 
 def test_refuses_a_gmail_recipient_before_any_request() -> None:
