@@ -1,7 +1,7 @@
 import argparse
 import csv
 from collections import Counter
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from mailroom.join_window import joined_in_window
@@ -16,7 +16,7 @@ def count_by_group(path: Path) -> tuple[int, Counter[str]]:
     return sum(groups.values()), groups
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, today: date | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mailroom")
     commands = parser.add_subparsers(dest="command", required=True)
 
@@ -26,17 +26,19 @@ def main(argv: list[str] | None = None) -> int:
     subscribers.add_argument("--run-date", type=date.fromisoformat)
 
     send = commands.add_parser("next-send", help="show the next send date")
-    send.add_argument("--run-date", type=date.fromisoformat, required=True)
+    send.add_argument("--run-date", type=date.fromisoformat)
 
     args = parser.parse_args(argv)
+
+    # The command line is the only place that reads the clock.
+    if args.run_date is None:
+        args.run_date = today or datetime.now(UTC).astimezone().date()
 
     if args.command == "next-send":
         print(next_send(args.run_date).isoformat())
         return 0
 
     if args.since_days is not None:
-        if args.run_date is None:
-            parser.error("--run-date is required with --since-days")
         names = joined_in_window(args.path, args.run_date, args.since_days)
         for name in names:
             print(name)
