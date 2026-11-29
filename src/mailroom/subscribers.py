@@ -1,7 +1,11 @@
 import argparse
 import csv
 from collections import Counter
+from datetime import date
 from pathlib import Path
+
+from mailroom.join_window import joined_in_window
+from mailroom.schedule import next_send
 
 DEFAULT_SUBSCRIBERS_CSV = Path("data/subscribers.csv")
 
@@ -15,9 +19,29 @@ def count_by_group(path: Path) -> tuple[int, Counter[str]]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="mailroom")
     commands = parser.add_subparsers(dest="command", required=True)
+
     subscribers = commands.add_parser("subscribers", help="count subscribers")
     subscribers.add_argument("path", nargs="?", type=Path, default=DEFAULT_SUBSCRIBERS_CSV)
+    subscribers.add_argument("--since-days", type=int)
+    subscribers.add_argument("--run-date", type=date.fromisoformat)
+
+    send = commands.add_parser("next-send", help="show the next send date")
+    send.add_argument("--run-date", type=date.fromisoformat, required=True)
+
     args = parser.parse_args(argv)
+
+    if args.command == "next-send":
+        print(next_send(args.run_date).isoformat())
+        return 0
+
+    if args.since_days is not None:
+        if args.run_date is None:
+            parser.error("--run-date is required with --since-days")
+        names = joined_in_window(args.path, args.run_date, args.since_days)
+        for name in names:
+            print(name)
+        print(f"Total: {len(names)}")
+        return 0
 
     total, groups = count_by_group(args.path)
     print(f"Total: {total}")

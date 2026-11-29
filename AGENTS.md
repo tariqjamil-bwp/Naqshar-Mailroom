@@ -5,6 +5,7 @@
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Write behaviors first: the expected answers are given, they are written as tests, shown failing, then the code is written.
 - Commit and push after every step.
+- Dates come from the run date argument, never today(). Never read today's date inside the logic; only the command line may.
 
 ## How I learn
 
