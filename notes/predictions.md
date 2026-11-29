@@ -47,3 +47,7 @@ I think pyright will flag the text "2026-11-20" as the wrong type for the run da
 ## Step 10
 
 I expect print(subscriber) to show Subscriber(first_name='Ayesha', last_name='Khan', email='ayesha.khan@example.com', group='tea-curious', joined_on=datetime.date(2026, 9, 14), consent='waitlist form'), because a dataclass prints its fields by name. personalize("Ayesha") should put Ayesha where {{first_name}} was, and leave {{unsubscribe_url}} alone.
+
+## Step 11
+
+I expect the model to accept Maria, Sara, Tom and Ines, and reject Omar, Lena, Kofi and Hana. Omar has no email, Lena has no consent, Kofi writes "Gift Buyers" with capitals, and Hana writes her date as 21/10/2026. Sara and Tom look fine by shape, so the model should let them through. Later rules will catch them.
