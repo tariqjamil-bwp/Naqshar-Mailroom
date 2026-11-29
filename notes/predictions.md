@@ -43,3 +43,7 @@ I expect the tests that import main from mailroom.subscribers to break when the 
 ## Step 9
 
 I think pyright will flag the text "2026-11-20" as the wrong type for the run date, before anything runs. I expect pytest to fail at runtime with a TypeError, because you cannot subtract a timedelta from a string. The fix is to pass a real date, not to change the type hint.
+
+## Step 10
+
+I expect print(subscriber) to show Subscriber(first_name='Ayesha', last_name='Khan', email='ayesha.khan@example.com', group='tea-curious', joined_on=datetime.date(2026, 9, 14), consent='waitlist form'), because a dataclass prints its fields by name. personalize("Ayesha") should put Ayesha where {{first_name}} was, and leave {{unsubscribe_url}} alone.
