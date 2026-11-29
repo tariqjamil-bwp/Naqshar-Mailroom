@@ -5,6 +5,7 @@ from pathlib import Path
 from mailroom.checks import check_issue
 from mailroom.join_window import joined_in_window
 from mailroom.schedule import next_send
+from mailroom.signups import check_signups
 from mailroom.subscribers import DEFAULT_SUBSCRIBERS_CSV, count_by_group
 
 
@@ -19,6 +20,9 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     subscribers.add_argument("--since-days", type=int)
     subscribers.add_argument("--run-date", type=date.fromisoformat)
 
+    imports = commands.add_parser("import", help="check a sign-up file")
+    imports.add_argument("path", type=Path)
+
     check = commands.add_parser("check", help="check one issue file")
     check.add_argument("path", type=Path)
 
@@ -26,6 +30,15 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     send.add_argument("--run-date", type=date.fromisoformat)
 
     args = parser.parse_args(argv)
+
+    if args.command == "import":
+        for result in check_signups(args.path):
+            name = f"{result.first_name} {result.last_name}"
+            if result.accepted:
+                print(f"accepted {name}")
+            else:
+                print(f"rejected {name}: {result.reason}")
+        return 0
 
     if args.command == "check":
         problems = check_issue(args.path.read_text(encoding="utf-8"))
